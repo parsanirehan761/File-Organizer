@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="FileFlow — Minimal, intelligent browser-based file organizer SaaS workspace.">
+  <title>FileFlow — Smart File Organizer</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23111111'/%3E%3Cpath d='M9 10.5A1.5 1.5 0 0 1 10.5 9h4.6l2 2H21.5A1.5 1.5 0 0 1 23 12.5v9A1.5 1.5 0 0 1 21.5 23h-11A1.5 1.5 0 0 1 9 21.5v-11Z' fill='none' stroke='%23ffffff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M12.5 16.5h7M12.5 19.5h4.5' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <input type="file" id="globalFileInput" multiple class="sr-only" aria-hidden="true" tabindex="-1">
+
+  <!-- AUTHENTICATION SHELL (Displayed when signed out or switching accounts) -->
+  <section id="authShell" class="auth-shell is-hidden" aria-label="Authentication">
+    <div class="auth-container">
+      <div class="auth-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7a2 2 0 0 1 2-2h4.2l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+            <path d="M8 13h8M8 16h5"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">FileFlow</span>
+          <span class="brand-tagline">Minimal interface. Maximum organization.</span>
+        </div>
+      </div>
+
+      <div class="auth-demo-notice" role="note">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+        </svg>
+        <span>Local Demo Authentication — Stored in browser LocalStorage only. Production authentication requires a secure backend service.</span>
+      </div>
+
+      <div class="auth-tabs" role="tablist" aria-label="Authentication views">
+        <button type="button" class="auth-tab is-active" data-auth-tab="login" role="tab" aria-selected="true">Log In</button>
+        <button type="button" class="auth-tab" data-auth-tab="signup" role="tab" aria-selected="false">Sign Up</button>
+        <button type="button" class="auth-tab" data-auth-tab="forgot" role="tab" aria-selected="false">Forgot</button>
+        <button type="button" class="auth-tab" data-auth-tab="reset" role="tab" aria-selected="false">Reset</button>
+      </div>
+
+      <div id="authFormHost" class="auth-form-host"></div>
+
+      <div class="auth-footer-actions">
+        <button type="button" id="authQuickDemoBtn" class="btn btn-secondary btn-full">
+          Continue as Local Demo User
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN APPLICATION SHELL -->
+  <div id="appShell" class="app-shell">
+    <!-- A. TOP NAVIGATION (Full-width rounded container) -->
+    <header class="topbar" role="banner">
+      <div class="topbar-left">
+        <button type="button" id="sidebarToggleBtn" class="icon-btn" aria-label="Toggle navigation sidebar" aria-expanded="true" data-tooltip="Toggle Sidebar">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <a href="#overview" id="brandHomeLink" class="brand-logo" aria-label="FileFlow Overview">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 7a2 2 0 0 1 2-2h4.2l1.8 2H19a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"/>
+              <path d="M8 13h8M8 16h5"/>
+            </svg>
+          </span>
+          <span class="brand-text">FileFlow</span>
+        </a>
+      </div>
+
+      <div class="topbar-search">
+        <div class="search-box" role="search">
+          <svg class="search-icon" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          </svg>
+          <input
+            type="search"
+            id="globalSearchInput"
+            class="search-input"
+            placeholder="Search files, extensions, tags, folders, dates..."
+            autocomplete="off"
+            aria-label="Global file search"
+            aria-controls="searchPopover"
+            aria-expanded="false"
+          >
+          <button type="button" id="clearSearchBtn" class="search-clear is-hidden" aria-label="Clear search">
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+            </svg>
+          </button>
+          <kbd class="kbd-hint" aria-hidden="true">Ctrl+K</kbd>
+        </div>
+        <div id="searchPopover" class="search-popover is-hidden" role="region" aria-label="Search suggestions and history"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" id="topUploadBtn" class="btn btn-primary" data-tooltip="Upload Files (Ctrl+U)">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+          <span class="btn-label">Upload</span>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button type="button" id="notificationsBtn" class="icon-btn" aria-label="Notifications" aria-expanded="false" data-tooltip="Notifications">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+            </svg>
+            <span id="notificationBadge" class="badge-dot is-hidden">0</span>
+          </button>
+          <div id="notificationsDropdown" class="popover-menu popover-notifications is-hidden" role="region" aria-label="Notification center"></div>
+        </div>
+
+        <button type="button" id="themeToggleBtn" class="icon-btn" aria-label="Toggle color theme" data-tooltip="Switch Theme">
+          <svg id="themeIconSun" class="is-hidden" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+          </svg>
+          <svg id="themeIconMoon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+
+        <div class="dropdown-wrap">
+          <button type="button" id="profileDropdownBtn" class="profile-trigger" aria-label="Account menu" aria-expanded="false">
+            <span id="topUserAvatar" class="avatar-circle">DU</span>
+            <span class="profile-trigger-meta">
+              <span id="topUserName" class="profile-trigger-name">Demo User</span>
+              <span id="topUserRole" class="profile-trigger-role">Local Demo</span>
+            </span>
+            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+          <div id="profileDropdownMenu" class="popover-menu popover-profile is-hidden" role="menu" aria-label="Account options"></div>
+        </div>
+      </div>
+    </header>
+
+    <div id="sidebarBackdrop" class="sidebar-backdrop is-hidden" aria-hidden="true"></div>
+
+    <!-- WORKSPACE BODY: LEFT SIDEBAR + MAIN DASHBOARD -->
+    <div class="workspace-body">
+      <!-- B. LEFT SIDEBAR -->
+      <aside id="sidebar" class="sidebar" aria-label="Sidebar navigation">
+        <div class="sidebar-scroll">
+          <div class="sidebar-section">
+            <div class="sidebar-heading-row">
+              <span class="sidebar-heading">INDEX</span>
+              <button type="button" id="mobileSidebarCloseBtn" class="icon-btn icon-btn-sm mobile-only" aria-label="Close sidebar">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+            <nav class="nav-list" aria-label="Primary index">
+              <button type="button" class="nav-item is-active" data-nav="overview">
+                <span class="nav-index">01</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+                <span class="nav-label">Overview</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="all-files">
+                <span class="nav-index">02</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span class="nav-label">All Files</span>
+                <span id="navCountAllFiles" class="nav-count">0</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="folders">
+                <span class="nav-index">03</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                <span class="nav-label">My Folders</span>
+                <span id="navCountFolders" class="nav-count">0</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="recent">
+                <span class="nav-index">04</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="nav-label">Recent Files</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="starred">
+                <span class="nav-index">05</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+                <span class="nav-label">Starred</span>
+                <span id="navCountStarred" class="nav-count">0</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="shared">
+                <span class="nav-index">06</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                <span class="nav-label">Shared With Me</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="trash">
+                <span class="nav-index">07</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                <span class="nav-label">Trash</span>
+                <span id="navCountTrash" class="nav-count">0</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="duplicates">
+                <span class="nav-index">08</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+                <span class="nav-label">Duplicate Files</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="ai-assistant">
+                <span class="nav-index">09</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7-4.7-1.9 4.7-1.9L12 3z"/><path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"/></svg>
+                <span class="nav-label">AI Assistant</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="analytics">
+                <span class="nav-index">10</span>
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+                <span class="nav-label">Storage Analytics</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="sidebar-section">
+            <span class="sidebar-heading">WORKSPACE TOOLS</span>
+            <nav class="nav-list nav-list-compact" aria-label="Workspace tools">
+              <button type="button" class="nav-item" data-nav="auto-organize">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/></svg>
+                <span class="nav-label">Auto-Sort Rules</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="notes">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                <span class="nav-label">Notes</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="team">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                <span class="nav-label">Team Workspace</span>
+              </button>
+              <button type="button" class="nav-item" data-nav="security">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span class="nav-label">Security &amp; Integrations</span>
+              </button>
+            </nav>
+          </div>
+
+          <div class="sidebar-section sidebar-quick-actions">
+            <span class="sidebar-heading">QUICK ACTIONS</span>
+            <div class="sidebar-action-stack">
+              <button type="button" id="sidebarAddFolderBtn" class="btn btn-secondary btn-sm btn-full">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/><line x1="12" y1="11" x2="12" y2="17"/><line x1="9" y1="14" x2="15" y2="14"/></svg>
+                <span>Add New Folder</span>
+              </button>
+              <button type="button" id="sidebarAddNoteBtn" class="btn btn-secondary btn-sm btn-full">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+                <span>Add Notes</span>
+              </button>
+              <button type="button" id="sidebarAiBtn" class="btn btn-primary btn-sm btn-full">
+                <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l1.9 4.7L18.6 9.6l-4.7 1.9L12 16.2l-1.9-4.7-4.7-1.9 4.7-1.9L12 3z"/></svg>
+                <span>AI Assistance</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="sidebar-storage-card">
+            <div class="storage-card-header">
+              <span class="storage-card-title">Browser Storage</span>
+              <span id="sidebarStoragePercent" class="storage-card-percent">0%</span>
+            </div>
+            <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="sidebarStorageProgress">
+              <div id="sidebarStorageBar" class="progress-fill" style="width: 0%;"></div>
+            </div>
+            <p id="sidebarStorageText" class="storage-card-caption">0 B of 500 MB used</p>
+          </div>
+
+          <div class="sidebar-user-card">
+            <div class="sidebar-user-info">
+              <span id="sidebarUserAvatar" class="avatar-circle avatar-sm">DU</span>
+              <div class="sidebar-user-meta">
+                <span id="sidebarUserName" class="sidebar-user-name">Demo User</span>
+                <span id="sidebarUserEmail" class="sidebar-user-email">demo@fileflow.local</span>
+              </div>
+            </div>
+            <button type="button" id="sidebarAuthBtn" class="icon-btn icon-btn-sm" aria-label="Logout or switch account" data-tooltip="Logout / Switch Account">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- C. MAIN DASHBOARD -->
+      <main id="mainContent" class="main-content" tabindex="-1">
+        <!-- Upload Queue Floating Progress Tray -->
+        <div id="uploadQueueTray" class="upload-tray is-hidden" role="region" aria-label="File upload progress"></div>
+
+        <!-- OVERVIEW DASHBOARD (Banner + 3 Responsive Panels) -->
+        <section id="overviewView" class="dashboard-view">
+          <!-- Welcome Banner -->
+          <div class="welcome-banner">
+            <div class="welcome-copy">
+              <span class="welcome-eyebrow">INTELLIGENT WORKSPACE</span>
+              <h1 class="welcome-title">Your Files. Organized Smarter.</h1>
+              <p class="welcome-subtitle">Manage, discover and organize everything in one place.</p>
+              <div class="welcome-actions">
+                <button type="button" id="bannerUploadBtn" class="btn btn-primary btn-sm">Upload Files</button>
+                <button type="button" id="bannerNewFolderBtn" class="btn btn-secondary btn-sm">New Folder</button>
+                <button type="button" id="bannerAutoSortBtn" class="btn btn-ghost btn-sm">Auto-Sort Rules</button>
+              </div>
+            </div>
+            <div class="welcome-stats" aria-label="Workspace summary metrics">
+              <div class="stat-tile">
+                <span class="stat-label">Total files</span>
+                <strong id="statTotalFiles" class="stat-value">0</strong>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Total folders</span>
+                <strong id="statTotalFolders" class="stat-value">0</strong>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Storage used</span>
+                <strong id="statStorageUsed" class="stat-value">0 B</strong>
+              </div>
+              <div class="stat-tile">
+                <span class="stat-label">Recent activity</span>
+                <strong id="statRecentActivity" class="stat-value">0 events</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- Three Large Responsive Panels Below the Banner -->
+          <div class="dashboard-panels">
+            <!-- PANEL 1 — File Explorer -->
+            <section class="panel panel-explorer" aria-labelledby="panelExplorerHeading">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2 id="panelExplorerHeading" class="panel-title">File Explorer</h2>
+                  <span id="explorerContextSubtitle" class="panel-subtitle">All Workspace Items</span>
+                </div>
+                <div class="panel-header-actions">
+                  <button type="button" id="overviewOpenAllFilesBtn" class="btn btn-ghost btn-xs">Expand</button>
+                </div>
+              </div>
+              <div id="overviewExplorerSlot" class="panel-body explorer-slot"></div>
+            </section>
+
+            <!-- PANEL 2 — Recent Activity -->
+            <section class="panel panel-activity" aria-labelledby="panelActivityHeading">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2 id="panelActivityHeading" class="panel-title">Recent Activity</h2>
+                  <span class="panel-subtitle">Live workspace log</span>
+                </div>
+              </div>
+              <div class="activity-filter-bar" id="activityFilterBar" role="tablist" aria-label="Filter recent activity">
+                <button type="button" class="chip-btn is-active" data-activity-filter="all">All</button>
+                <button type="button" class="chip-btn" data-activity-filter="uploaded">Uploaded</button>
+                <button type="button" class="chip-btn" data-activity-filter="modified">Modified</button>
+                <button type="button" class="chip-btn" data-activity-filter="opened">Opened</button>
+                <button type="button" class="chip-btn" data-activity-filter="deleted">Deleted</button>
+              </div>
+              <div id="recentActivityFeed" class="panel-body activity-feed"></div>
+            </section>
+
+            <!-- PANEL 3 — Storage Analytics -->
+            <section class="panel panel-analytics" aria-labelledby="panelAnalyticsHeading">
+              <div class="panel-header">
+                <div class="panel-title-group">
+                  <h2 id="panelAnalyticsHeading" class="panel-title">Storage Analytics</h2>
+                  <span class="panel-subtitle">IndexedDB demo quota</span>
+                </div>
+                <button type="button" id="overviewFullAnalyticsBtn" class="btn btn-ghost btn-xs">Details</button>
+              </div>
+              <div id="overviewStoragePanel" class="panel-body storage-panel-body"></div>
+            </section>
+          </div>
+        </section>
+
+        <!-- DEDICATED VIEWS CONTAINER (All Files, Folders, Recent, Starred, Shared, Trash, Duplicates, AI, Analytics, Notes, Auto-Organize, Team, Security) -->
+        <section id="dedicatedView" class="dashboard-view is-hidden" aria-live="polite"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- GLOBAL DRAG & DROP OVERLAY -->
+  <div id="dropOverlay" class="drop-overlay is-hidden" aria-hidden="true">
+    <div class="drop-overlay-card">
+      <svg viewBox="0 0 24 24" width="40" height="40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+      </svg>
+      <h3>Drop files to upload to FileFlow</h3>
+      <p id="dropOverlayTarget">Target folder: Root Workspace</p>
+    </div>
+  </div>
+
+  <!-- CONTEXT MENU -->
+  <div id="contextMenu" class="context-menu is-hidden" role="menu" aria-label="Item actions"></div>
+
+  <!-- MODAL ROOT -->
+  <div id="modalRoot" class="modal-root is-hidden" aria-hidden="true"></div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toastContainer" class="toast-container" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- MODULAR VANILLA JAVASCRIPT -->
+  <script defer src="js/notifications.js"></script>
+  <script defer src="js/storage.js"></script>
+  <script defer src="js/auth.js"></script>
+  <script defer src="js/folders.js"></script>
+  <script defer src="js/files.js"></script>
+  <script defer src="js/search.js"></script>
+  <script defer src="js/upload.js"></script>
+  <script defer src="js/preview.js"></script>
+  <script defer src="js/analytics.js"></script>
+  <script defer src="js/ai-assistant.js"></script>
+  <script defer src="js/notes.js"></script>
+  <script defer src="js/sharing.js"></script>
+  <script defer src="js/shortcuts.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+/* ==========================================================================
+   FileFlow Responsive Breakpoints — Desktop, Tablet & Mobile (No Overflow)
+   ========================================================================== */
+
+/* Medium Desktop / Small Laptop: keep Panel 1 dominant above Panel 2 & 3 */
+@media (max-width: 1279px) {
+  .dashboard-panels {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .panel-explorer {
+    grid-column: 1 / -1;
+    min-height: 440px;
+  }
+
+  .panel-activity,
+  .panel-analytics {
+    min-height: 360px;
+  }
+
+  .welcome-banner {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .welcome-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Tablet: Collapsible Off-Canvas Sidebar Drawer + Flexible Panels */
+@media (max-width: 1024px) {
+  .mobile-only {
+    display: inline-flex !important;
+  }
+
+  .workspace-body,
+  .workspace-body.is-sidebar-collapsed {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .sidebar {
+    position: fixed;
+    top: 12px;
+    left: 12px;
+    bottom: 12px;
+    width: min(292px, calc(100vw - 24px));
+    height: auto;
+    z-index: 50;
+    transform: translateX(-115%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sidebar.is-mobile-open {
+    transform: translateX(0);
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .workspace-body.is-sidebar-collapsed .sidebar.is-mobile-open {
+    width: min(292px, calc(100vw - 24px));
+    border-width: 1px;
+  }
+
+  .ai-chat-shell,
+  .notes-layout,
+  .three-col-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Mobile: Compact Top Navigation, Stacked Dashboard Panels */
+@media (max-width: 767px) {
+  .app-shell {
+    padding: 10px 10px 18px;
+    gap: 12px;
+  }
+
+  .topbar {
+    top: 8px;
+    height: auto;
+    min-height: 58px;
+    padding: 8px 12px;
+    flex-wrap: wrap;
+    border-radius: 16px;
+    gap: 8px;
+  }
+
+  .topbar-left {
+    order: 1;
+    gap: 8px;
+  }
+
+  .brand-text {
+    font-size: 16px;
+  }
+
+  .topbar-actions {
+    order: 2;
+    margin-left: auto;
+    gap: 5px;
+  }
+
+  .topbar-actions .icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  #topUploadBtn {
+    width: 34px;
+    height: 34px;
+    padding: 0;
+  }
+
+  .topbar-search {
+    order: 3;
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .kbd-hint,
+  .profile-trigger-meta,
+  #topUploadBtn .btn-label {
+    display: none;
+  }
+
+  .profile-trigger {
+    padding: 2px;
+    gap: 4px;
+  }
+
+  .welcome-banner {
+    padding: 18px 16px;
+  }
+
+  .welcome-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .stat-tile {
+    min-width: 0;
+  }
+
+  .dashboard-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .panel {
+    min-height: 320px;
+  }
+
+  .two-col-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .file-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .toast-container {
+    left: 10px;
+    right: 10px;
+    bottom: 10px;
+    max-width: none;
+  }
+}
+
+@media (max-width: 440px) {
+  .file-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .welcome-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
